@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Rakshak - Janta Ka Kavach (v10.0)</title>
+    <style>
+        body { margin: 0; background-color: #f0f2f5; color: #1c1e21; font-family: 'Segoe UI', sans-serif; }
+        .hero { background: linear-gradient(135deg, #1877f2 0%, #0051c1 100%); color: white; padding: 30px 20px; text-align: center; border-radius: 0 0 30px 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .disclaimer { background: #fffbe6; color: #856404; padding: 10px; text-align: center; font-size: 0.9em; font-weight: bold; border-bottom: 1px solid #ffe58f; }
+        
+        .main-container { max-width: 950px; margin: 20px auto; padding: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-top: 6px solid #1877f2; }
+        .card h3 { margin-top: 0; color: #050505; font-size: 1.3em; display: flex; align-items: center; gap: 8px;}
+        
+        .alert-box, .safe-box { padding: 15px; border-radius: 8px; font-size: 0.95em; margin-top: 15px; display: none; line-height: 1.5; }
+        .alert-box { background: #fff3f3; border: 1px solid #ffcccc; color: #d93025; border-left: 5px solid #d93025; }
+        .safe-box { background: #e6f4ea; border: 1px solid #ceead6; color: #137333; border-left: 5px solid #137333; }
+        
+        .progress-box { width: 100%; background: #eee; height: 8px; border-radius: 10px; margin-top: 15px; display: none; overflow: hidden; }
+        .progress-fill { width: 0%; height: 100%; background: #1877f2; transition: 0.1s; }
+        
+        /* Accessibility: Bada Font Size */
+        input, select, textarea { width: 100%; padding: 15px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 1.1em; }
+        
+        .btn { background: #1877f2; color: white; border: none; padding: 14px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.3s; font-size: 1.1em; }
+        .btn:hover:not(:disabled) { background: #145dbf; }
+        .btn:disabled { background: #a0c3ff; cursor: not-allowed; }
+
+        .link-highlight { background: #ffe58f; padding: 2px 5px; border-radius: 4px; font-family: monospace; color: #000;}
+    </style>
+</head>
+<body>
+
+<div class="disclaimer">⚠️ ध्यान दें: यह टूल केवल एक 'प्राथमिक जांच' करता है। अंतिम निर्णय हमेशा अपने विवेक से लें।</div>
+
+<div class="hero">
+    <h1 style="margin:0; font-size: 2em;">🛡️ मिशन रक्षक</h1>
+    <p style="margin:5px 0 0 0; font-size: 1.1em;">जनता का अपना डिजिटल सुरक्षा साथी (VSA Core)</p>
+</div>
+
+<div class="main-container">
+    
+    <div class="card">
+        <h3>💬 संदेहास्पद मैसेज जांच</h3>
+        <p style="font-size: 0.9em; color: #606770;">मैसेज या लिंक यहाँ पेस्ट करें:</p>
+        <textarea id="ws-msg" rows="4" placeholder="यहाँ मैसेज पेस्ट करें (जैसे: KYC update karein...)"></textarea>
+        <button class="btn" id="btn-ws" onclick="startScan('ws', this)">Smart Risk Check</button>
+        <div id="ws-progress" class="progress-box"><div class="progress-fill" id="ws-bar"></div></div>
+        
+        <div id="ws-alert" class="alert-box"></div>
+        <div id="ws-safe" class="safe-box">✅ <b>कोई सामान्य खतरा नहीं दिखा:</b> फिर भी अंजान लिंक खोलने से पहले सावधानी बरतें।</div>
+    </div>
+
+    <div class="card">
+        <h3>📲 APK फाइल सुरक्षा (Guidance)</h3>
+        <p style="font-size: 0.9em; color: #606770;">Play Store के बाहर से ऐप (APK) डाउनलोड करने के खतरे:</p>
+        <button class="btn" style="background: #34a853;" onclick="showAPKGuidance()">सावधानी जांच व जानकारी</button>
+        <div id="apk-alert" class="alert-box" style="border-left-color:#34a853; color:#1c1e21; display:none; background: #e8f5e9; border-color: #c8e6c9;">
+            <b>क्या आप जानते हैं?</b><br><br>
+            1. सीधे Browser या WhatsApp से आई APK फाइल में वायरस हो सकता है。<br>
+            2. ये आपके फोन का कैमरा, माइक और बैंक OTP चोरी कर सकते हैं。<br>
+            3. <i>सुरक्षा टिप: हमेशा Google Play Store या Apple App Store से ही ऐप्स डालें।</i>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>💡 रक्षक टिप्स (Offline)</h3>
+        <ul style="font-size: 0.95em; color: #333; line-height: 1.6; padding-left: 20px;">
+            <li>अंजान नंबर से आए <b>APK</b> या <b>PDF</b> कभी डाउनलोड न करें।</li>
+            <li>कस्टमर केयर का नंबर Google पर खोजने के बजाय, ऐप के अंदर या बैंक पासबुक में देखें।</li>
+            <li>OTP सिर्फ पैसे कटने के लिए होता है, पैसे आने के लिए कभी OTP नहीं लगता।</li>
+        </ul>
+    </div>
+
+    <div class="card" style="border-top-color: #d93025; text-align: center;">
+        <h3 style="justify-content: center; color: #d93025;">🆘 साइबर इमरजेंसी</h3>
+        <p style="font-size: 0.95em;">क्या आपके साथ फ्रॉड हुआ है?</p>
+        <button class="btn" style="background: #d93025; font-size: 1.2em; padding: 15px;" onclick="triggerEmergency()">कॉल करें: 1930 (Helpline)</button>
+    </div>
+
+</div>
+
+<script>
+    function startScan(type, btnElement) {
+        let msgField = document.getElementById('ws-msg');
+        let msg = msgField.value.trim().toLowerCase();
+        
+        // Anti-Freeze Length Check
+        if(msg.length > 2000) {
+            alert("⚠️ यह संदेश बहुत लंबा है। कृपया केवल मुख्य लिंक या छोटा संदेश पेस्ट करें।");
+            return;
+        }
+        if(msg.length === 0) {
+            alert("कृपया जांचने के लिए कोई मैसेज पेस्ट करें।");
+            return;
+        }
+
+        let barBox = document.getElementById(type + '-progress');
+        let barFill = document.getElementById(type + '-bar');
+        let alertBox = document.getElementById(type + '-alert');
+        let safeBox = document.getElementById(type + '-safe');
+
+        // Reset everything
+        barBox.style.display = "block";
+        barFill.style.width = "0%";
+        alertBox.style.display = "none";
+        if(safeBox) safeBox.style.display = "none";
+        
+        let originalText = btnElement.innerText;
+        btnElement.innerText = "जांच की जा रही है...";
+        btnElement.disabled = true;
+
+        let width = 0;
+        let id = setInterval(() => {
+            if (width >= 100) {
+                clearInterval(id);
+                btnElement.innerText = originalText;
+                btnElement.disabled = false;
+                processResult(msg, alertBox, safeBox);
+            } else {
+                width += 15; // Faster visual scan
+                if(width > 100) width = 100;
+                barFill.style.width = width + "%";
+            }
+        }, 80);
+    }
+
+    function processResult(msg, alertBox, safeBox) {
+        let isRisk = false;
+        let warningText = "";
+
+        // 1. Regex URL Extraction & Highlight
+        let urlRegex = /(https?:\/\/[^\s]+)/g;
+        let urls = msg.match(urlRegex);
+        
+        if(urls) {
+            warningText += "🔗 <b>लिंक पाया गया:</b> <br>";
+            urls.forEach(url => {
+                warningText += `<span class="link-highlight">${url}</span><br>`;
+                // HTTP Check (Not 100% scam, just a warning)
+                if(url.startsWith("http://")) {
+                    isRisk = true;
+                    warningText += "⚠️ <b>नोट:</b> यह लिंक सुरक्षित (HTTPS) नहीं है। इसमें पासवर्ड या बैंक डिटेल जैसी संवेदनशील जानकारी डालने से बचें。<br><br>";
+                }
+            });
+        }
+
+        // 2. Advanced Keyword Logic (Context + Urgency)
+        let dangerWords = ["otp", "kyc", "pan", "bank", "account block", "electricity", "bill", "lottery", "prize"];
+        let urgencyWords = ["click", "urgent", "suspend", "verify now", "turant", "jald", "link", "update now", "aaj hi"];
+
+        let hasDanger = dangerWords.some(word => msg.includes(word));
+        let hasUrgency = urgencyWords.some(word => msg.includes(word));
+
+        if(hasDanger && hasUrgency) {
+            isRisk = true;
+            warningText += "🚨 <b>उच्च जोखिम:</b> इस संदेश में <b>जल्दबाजी (Urgency)</b> और <b>बैंक/KYC</b> दोनों का जिक्र है। स्कैमर्स अक्सर डराकर लिंक पर क्लिक करवाते हैं।<br>";
+        } else if (hasDanger) {
+            isRisk = true;
+            warningText += "ℹ️ <b>सावधानी:</b> इसमें बिल या बैंक जैसे शब्दों का इस्तेमाल हुआ है। यह संदेश जोखिमपूर्ण लग सकता है। असली संस्थाएं कभी लिंक के जरिए जानकारी नहीं मांगतीं।<br>";
+        } else if (hasUrgency) {
+            isRisk = true;
+            warningText += "ℹ️ <b>सावधानी:</b> संदेश में जल्दबाजी दिखाई गई है। कृपया लिंक खोलने से पहले सावधानी रखें।<br>";
+        }
+
+        if(isRisk) {
+            alertBox.innerHTML = warningText;
+            alertBox.style.display = "block";
+        } else {
+            safeBox.style.display = "block";
+        }
+    }
+
+    function showAPKGuidance() {
+        let box = document.getElementById('apk-alert');
+        box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function triggerEmergency() {
+        // Life Saver Popup
+        let response = confirm("🚨 क्या आपके खाते से पैसे कट गए हैं?\n\nअगर हाँ, तो 1930 पर कॉल करने के साथ-साथ तुरंत अपने बैंक को भी कॉल करें!\n\nक्या आप 1930 डायल करना चाहते हैं?");
+        if(response) {
+            window.location.href = 'tel:1930';
+        }
+    }
+</script>
+
+</body>
+</html>
